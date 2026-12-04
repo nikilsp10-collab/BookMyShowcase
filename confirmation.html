@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Confirmed — BookMyShowcase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+          <path d="M13 5v2"/>
+          <path d="M13 17v2"/>
+          <path d="M13 11v2"/>
+        </svg>
+        <span class="brand-name">BookMyShowcase</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#booking">New Booking</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="confirmation-main">
+    <div class="container">
+      <section class="ticket-card" id="ticketCard" aria-label="Booking confirmation">
+        <div class="ticket-status">
+          <div class="status-icon" aria-hidden="true">&#10003;</div>
+          <p class="status-label">Booking Confirmed</p>
+          <h1>Your Tickets Are Ready</h1>
+          <p class="status-subtitle">
+            Show this pass at the venue entrance.
+          </p>
+        </div>
+
+        <div class="ticket-body">
+          <div class="ticket-id-bar">
+            <span>Booking ID</span>
+            <strong id="confBookingId">BMS-2026-0000</strong>
+          </div>
+
+          <div class="ticket-details">
+            <div class="detail-item">
+              <span class="detail-label">Attendee Name</span>
+              <strong class="detail-value" id="confName">&mdash;</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Email</span>
+              <strong class="detail-value" id="confEmail">&mdash;</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Event</span>
+              <strong class="detail-value" id="confEvent">&mdash;</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Date &amp; Venue</span>
+              <strong class="detail-value" id="confSchedule">&mdash;</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Seat Tier</span>
+              <strong class="detail-value" id="confTier">&mdash;</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Number of Tickets</span>
+              <strong class="detail-value" id="confTickets">&mdash;</strong>
+            </div>
+          </div>
+
+          <div class="ticket-cost-box">
+            <div class="cost-row">
+              <span>Subtotal</span>
+              <span id="confSubtotal">&#8377;0</span>
+            </div>
+            <div class="cost-row">
+              <span>Service Fee (5%)</span>
+              <span id="confFee">&#8377;0</span>
+            </div>
+            <div class="cost-row discount-row hidden" id="confDiscountRow">
+              <span>Promo Discount</span>
+              <span id="confDiscount">-&#8377;0</span>
+            </div>
+            <div class="cost-row cost-total">
+              <span>Total Paid</span>
+              <strong id="confTotal">&#8377;0</strong>
+            </div>
+          </div>
+
+          <div class="ticket-barcode" aria-hidden="true">
+            <div class="barcode-bars"></div>
+            <span class="barcode-text" id="confBarcodeText">BMS-2026-0000</span>
+          </div>
+        </div>
+
+        <div class="ticket-actions">
+          <button type="button" class="btn btn-outline" id="printBtn">Print / Save Pass</button>
+          <a href="index.html" class="btn btn-primary">Book Another Event</a>
+        </div>
+      </section>
+
+      <section class="empty-state hidden" id="emptyState">
+        <h2>No Booking Found</h2>
+        <p>Start a new booking to generate your ticket confirmation.</p>
+        <a href="index.html" class="btn btn-primary">Go to Booking Page</a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 BookMyShowcase. Built for Shadowcode 2026.</p>
+    </div>
+  </footer>
+
+  <script src="confirmation.js"></script>
+</body>
+</html>
