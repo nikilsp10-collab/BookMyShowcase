@@ -7,99 +7,29 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-content">
-      <a href="index.html" class="logo">BookMyShowcase</a>
-      <nav class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="index.html#booking">New Booking</a>
-      </nav>
+  <header class="header">
+    <div class="container">
+      <h1 class="logo">BookMyShowcase</h1>
+      <p class="tagline">Booking Confirmation</p>
     </div>
   </header>
 
-  <main class="confirm-page">
-    <div class="container">
-      <div class="ticket-box" id="ticketBox">
-        <div class="ticket-header">
-          <div class="check-circle">&#10003;</div>
-          <p class="confirm-label">Booking Confirmed</p>
-          <h1>Your Tickets Are Ready</h1>
-          <p class="subtitle">Show this pass at the venue entrance.</p>
-        </div>
+  <main class="container">
+    <section class="booking-box confirm-box">
+      <h2 class="success-title">Booking Confirmed!</h2>
+      <p class="tagline">Show this ticket at the venue.</p>
 
-        <div class="ticket-content">
-          <div class="booking-id-box">
-            <span>Booking ID</span>
-            <strong id="confBookingId">BMS-2026-0000</strong>
-          </div>
-
-          <div class="details-grid">
-            <div>
-              <p class="detail-title">Attendee Name</p>
-              <strong id="confName">-</strong>
-            </div>
-            <div>
-              <p class="detail-title">Email</p>
-              <strong id="confEmail">-</strong>
-            </div>
-            <div>
-              <p class="detail-title">Event</p>
-              <strong id="confEvent">-</strong>
-            </div>
-            <div>
-              <p class="detail-title">Date &amp; Venue</p>
-              <strong id="confSchedule">-</strong>
-            </div>
-            <div>
-              <p class="detail-title">Seat Tier</p>
-              <strong id="confTier">-</strong>
-            </div>
-            <div>
-              <p class="detail-title">Number of Tickets</p>
-              <strong id="confTickets">-</strong>
-            </div>
-          </div>
-
-          <div class="cost-summary">
-            <div class="summary-line">
-              <span>Subtotal</span>
-              <span id="confSubtotal">₹0</span>
-            </div>
-            <div class="summary-line">
-              <span>Service Fee (5%)</span>
-              <span id="confFee">₹0</span>
-            </div>
-            <div class="summary-line discount-line hidden" id="confDiscountRow">
-              <span>Promo Discount</span>
-              <span id="confDiscount">-₹0</span>
-            </div>
-            <hr class="divider" />
-            <div class="summary-total">
-              <span>Total Paid</span>
-              <strong id="confTotal">₹0</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="ticket-buttons">
-          <button type="button" class="btn btn-dark" onclick="window.print()">Print / Save Pass</button>
-          <a href="index.html" class="btn btn-lavender">Book Another Event</a>
-        </div>
+      <div class="ticket-info">
+        <p><strong>Booking ID:</strong> <span id="confId">-</span></p>
+        <p><strong>Name:</strong> <span id="confName">-</span></p>
+        <p><strong>Event:</strong> <span id="confEvent">-</span></p>
+        <p><strong>Tickets:</strong> <span id="confTickets">-</span></p>
+        <p><strong>Total Paid:</strong> <span id="confTotal">₹0</span></p>
       </div>
 
-      <div class="card empty-box hidden" id="emptyBox">
-        <h2>No Booking Found</h2>
-        <p class="section-desc">Go back and book a ticket first.</p>
-        <a href="index.html" class="btn btn-lavender">Go to Booking Page</a>
-      </div>
-    </div>
+      <a href="index.html" class="btn">Book Another Ticket</a>
+    </section>
   </main>
-
-  <footer class="footer">
-    <div class="container">
-      <p>2026 BookMyShowcase - Shadowcode 2026</p>
-    </div>
-  </footer>
 
   <script src="confirmation.js"></script>
 </body>

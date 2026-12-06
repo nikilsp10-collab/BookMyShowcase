@@ -1,39 +1,11 @@
-/**
- * Load the confirmed booking from localStorage and show it on the page.
- */
-function showBooking() {
-  var saved = localStorage.getItem("bmsCurrentBooking");
-  var ticketBox = document.getElementById("ticketBox");
-  var emptyBox = document.getElementById("emptyBox");
+// Load the saved booking from localStorage and display it.
+var saved = localStorage.getItem("latestBooking");
 
-  if (!saved) {
-    ticketBox.classList.add("hidden");
-    emptyBox.classList.remove("hidden");
-    return;
-  }
-
+if (saved) {
   var booking = JSON.parse(saved);
-
-  document.getElementById("confBookingId").textContent = booking.bookingId;
+  document.getElementById("confId").textContent = booking.id;
   document.getElementById("confName").textContent = booking.name;
-  document.getElementById("confEmail").textContent = booking.email;
-  document.getElementById("confEvent").textContent = booking.eventName;
-  document.getElementById("confSchedule").textContent = booking.schedule;
-  document.getElementById("confTier").textContent = booking.tier;
+  document.getElementById("confEvent").textContent = booking.event;
   document.getElementById("confTickets").textContent = booking.tickets;
-
-  document.getElementById("confSubtotal").textContent = "₹" + booking.subtotal;
-  document.getElementById("confFee").textContent = "₹" + booking.fee;
-
-  var discountRow = document.getElementById("confDiscountRow");
-  if (booking.discount > 0) {
-    discountRow.classList.remove("hidden");
-    document.getElementById("confDiscount").textContent = "-₹" + booking.discount;
-  } else {
-    discountRow.classList.add("hidden");
-  }
-
   document.getElementById("confTotal").textContent = "₹" + booking.total;
 }
-
-showBooking();
