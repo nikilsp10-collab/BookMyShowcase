@@ -1,482 +1,402 @@
-/**
- * Event catalog with prices, schedules, and default seat counts for BookMyShowcase.
- */
-const EVENTS = {
+// Event data with name, schedule, ticket price, and starting seats.
+var events = {
   concert: {
     name: "Midnight Symphony Concert",
-    schedule: "Dec 18, 2026 • 7:30 PM • Grand Arena",
+    schedule: "Dec 18, 2026 | 7:30 PM | Grand Arena",
     price: 799,
-    defaultSeats: 45,
+    seats: 45,
   },
   comedy: {
     name: "Stand-Up Comedy Night",
-    schedule: "Dec 20, 2026 • 8:00 PM • Laugh Club",
+    schedule: "Dec 20, 2026 | 8:00 PM | Laugh Club",
     price: 499,
-    defaultSeats: 30,
+    seats: 30,
   },
   tech: {
     name: "Future Tech & AI Summit",
-    schedule: "Dec 22, 2026 • 10:00 AM • Innovation Hall",
+    schedule: "Dec 22, 2026 | 10:00 AM | Innovation Hall",
     price: 999,
-    defaultSeats: 60,
+    seats: 60,
   },
   theater: {
     name: "Classic Stage Drama Gala",
-    schedule: "Dec 26, 2026 • 6:30 PM • Royal Playhouse",
+    schedule: "Dec 26, 2026 | 6:30 PM | Royal Playhouse",
     price: 649,
-    defaultSeats: 25,
+    seats: 25,
   },
 };
 
-const PROMO_CODES = {
-  SHADOW10: 0.1,
-  FIRST20: 0.2,
-};
-
-const VIP_ADDON = 300;
-const SERVICE_FEE_RATE = 0.05;
-const MIN_TICKETS = 1;
-const MAX_TICKETS = 10;
-const SEATS_STORAGE_KEY = "bookMyShowcaseSeats";
-const HISTORY_STORAGE_KEY = "bookMyShowcaseHistory";
-
-const bookingForm = document.getElementById("bookingForm");
-const customerNameInput = document.getElementById("customerName");
-const customerEmailInput = document.getElementById("customerEmail");
-const eventTypeSelect = document.getElementById("eventType");
-const seatTierSelect = document.getElementById("seatTier");
-const ticketCountInput = document.getElementById("ticketCount");
-const decreaseBtn = document.getElementById("decreaseBtn");
-const increaseBtn = document.getElementById("increaseBtn");
-const promoCodeInput = document.getElementById("promoCode");
-const applyPromoBtn = document.getElementById("applyPromoBtn");
-const promoMsg = document.getElementById("promoMsg");
-
-const nameError = document.getElementById("nameError");
-const emailError = document.getElementById("emailError");
-const eventError = document.getElementById("eventError");
-const ticketError = document.getElementById("ticketError");
-
-const summaryEvent = document.getElementById("summaryEvent");
-const summaryTier = document.getElementById("summaryTier");
-const summaryUnitPrice = document.getElementById("summaryUnitPrice");
-const summaryQty = document.getElementById("summaryQty");
-const summarySubtotal = document.getElementById("summarySubtotal");
-const summaryFee = document.getElementById("summaryFee");
-const summaryDiscountRow = document.getElementById("summaryDiscountRow");
-const summaryDiscount = document.getElementById("summaryDiscount");
-const summaryTotal = document.getElementById("summaryTotal");
-
-const categoryFilters = document.getElementById("categoryFilters");
-const eventSearchInput = document.getElementById("eventSearch");
-const noEventsMsg = document.getElementById("noEventsMsg");
-const historyList = document.getElementById("historyList");
-const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-
-let activeCategory = "all";
-let appliedPromoCode = "";
+var selectedCategory = "all";
+var appliedPromo = "";
 
 /**
- * Format a numeric amount in Indian Rupees.
- * @param {number} amount - The currency amount.
- * @returns {string} The formatted currency string.
+ * Load saved seat counts from localStorage.
  */
-function formatCurrency(amount) {
-  return `₹${amount.toLocaleString("en-IN")}`;
+function getSeats() {
+  var saved = localStorage.getItem("bmsSeats");
+  if (saved) {
+    return JSON.parse(saved);
+  }
+  return {
+    concert: events.concert.seats,
+    comedy: events.comedy.seats,
+    tech: events.tech.seats,
+    theater: events.theater.seats,
+  };
 }
 
 /**
- * Load remaining seat counts from localStorage or defaults.
- * @returns {Record<string, number>} Map of event keys to available seats.
+ * Show remaining seat counts on each event card.
  */
-function getSeatCounts() {
-  const defaults = {};
-  Object.keys(EVENTS).forEach((key) => {
-    defaults[key] = EVENTS[key].defaultSeats;
-  });
+function showSeats() {
+  var seats = getSeats();
+  var keys = ["concert", "comedy", "tech", "theater"];
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(SEATS_STORAGE_KEY) || "{}");
-    return { ...defaults, ...saved };
-  } catch {
-    return defaults;
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    var badge = document.getElementById("seats-" + key);
+    badge.textContent = seats[key] + " seats left";
   }
 }
 
 /**
- * Render available seat badges on all event cards.
+ * Set the active category filter and update the grid.
  */
-function renderSeatBadges() {
-  const seats = getSeatCounts();
-  document.querySelectorAll("[data-seats-for]").forEach((badge) => {
-    const key = badge.dataset.seatsFor;
-    const remaining = seats[key] ?? 0;
-    badge.textContent = `${remaining} seats left`;
-  });
+function setCategory(category, clickedButton) {
+  selectedCategory = category;
+
+  var buttons = document.getElementsByClassName("filter-btn");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].classList.remove("active");
+  }
+  clickedButton.classList.add("active");
+
+  filterEvents();
 }
 
 /**
- * Filter event cards by category and search query.
+ * Filter event cards by category and search text.
  */
 function filterEvents() {
-  const query = eventSearchInput.value.trim().toLowerCase();
-  const cards = document.querySelectorAll(".event-card");
-  let visibleCount = 0;
+  var searchText = document.getElementById("searchBox").value.toLowerCase();
+  var cards = document.getElementsByClassName("event-card");
+  var visibleCount = 0;
 
-  cards.forEach((card) => {
-    const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
-    const text = card.textContent.toLowerCase();
-    const matchesQuery = !query || text.includes(query);
-    const shouldShow = matchesCategory && matchesQuery;
+  for (var i = 0; i < cards.length; i++) {
+    var card = cards[i];
+    var category = card.getAttribute("data-category");
+    var cardText = card.textContent.toLowerCase();
 
-    card.classList.toggle("hidden", !shouldShow);
-    if (shouldShow) {
-      visibleCount += 1;
+    var categoryMatch = selectedCategory === "all" || category === selectedCategory;
+    var searchMatch = cardText.indexOf(searchText) !== -1;
+
+    if (categoryMatch && searchMatch) {
+      card.classList.remove("hidden");
+      visibleCount = visibleCount + 1;
+    } else {
+      card.classList.add("hidden");
     }
-  });
-
-  noEventsMsg.classList.toggle("hidden", visibleCount > 0);
-}
-
-/**
- * Calculate the booking cost breakdown.
- * @param {string} eventKey - The selected event key.
- * @param {string} tier - The selected seat tier ("standard" or "vip").
- * @param {number} qty - The number of tickets.
- * @param {string} promoCode - Optional applied promo code.
- * @returns {{unitPrice: number, subtotal: number, fee: number, discount: number, total: number}} The cost breakdown.
- */
-function calculateBookingCost(eventKey, tier, qty, promoCode = "") {
-  const event = EVENTS[eventKey];
-  if (!event || qty < MIN_TICKETS) {
-    return { unitPrice: 0, subtotal: 0, fee: 0, discount: 0, total: 0 };
   }
 
-  const tierExtra = tier === "vip" ? VIP_ADDON : 0;
-  const unitPrice = event.price + tierExtra;
-  const subtotal = unitPrice * qty;
-  const fee = Math.round(subtotal * SERVICE_FEE_RATE);
-  const discountRate = PROMO_CODES[promoCode] || 0;
-  const discount = Math.round(subtotal * discountRate);
-  const total = Math.max(0, subtotal + fee - discount);
-
-  return { unitPrice, subtotal, fee, discount, total };
+  var noResults = document.getElementById("noResults");
+  if (visibleCount === 0) {
+    noResults.classList.remove("hidden");
+  } else {
+    noResults.classList.add("hidden");
+  }
 }
 
 /**
- * Update the live booking summary panel.
+ * Select an event from a card and scroll to the booking form.
+ */
+function selectEvent(eventKey) {
+  document.getElementById("eventType").value = eventKey;
+  document.getElementById("eventError").textContent = "";
+  updateSummary();
+  document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+}
+
+/**
+ * Increase or decrease the number of tickets.
+ */
+function changeTickets(amount) {
+  var input = document.getElementById("ticketCount");
+  var current = parseInt(input.value, 10);
+  if (isNaN(current)) {
+    current = 1;
+  }
+
+  var next = current + amount;
+  if (next < 1) {
+    next = 1;
+  }
+  if (next > 10) {
+    next = 10;
+  }
+
+  input.value = next;
+  document.getElementById("ticketError").textContent = "";
+  updateSummary();
+}
+
+/**
+ * Check and apply a promo code.
+ */
+function applyPromo() {
+  var code = document.getElementById("promoCode").value.trim().toUpperCase();
+  var msg = document.getElementById("promoMsg");
+
+  if (code === "SHADOW10") {
+    appliedPromo = "SHADOW10";
+    msg.textContent = "Applied SHADOW10: 10% off ticket subtotal.";
+    msg.className = "promo-text success";
+  } else if (code === "FIRST20") {
+    appliedPromo = "FIRST20";
+    msg.textContent = "Applied FIRST20: 20% off ticket subtotal.";
+    msg.className = "promo-text success";
+  } else if (code === "") {
+    appliedPromo = "";
+    msg.textContent = "";
+    msg.className = "promo-text";
+  } else {
+    appliedPromo = "";
+    msg.textContent = "Invalid promo code. Try SHADOW10 or FIRST20.";
+    msg.className = "promo-text error";
+  }
+
+  updateSummary();
+}
+
+/**
+ * Calculate the booking prices and update the summary box.
  */
 function updateSummary() {
-  const eventKey = eventTypeSelect.value;
-  const tier = seatTierSelect.value;
-  const rawQty = parseInt(ticketCountInput.value, 10);
-  const qty = Number.isNaN(rawQty) ? 0 : Math.max(0, rawQty);
+  var eventKey = document.getElementById("eventType").value;
+  var tier = document.getElementById("seatTier").value;
+  var qty = parseInt(document.getElementById("ticketCount").value, 10);
 
-  const event = EVENTS[eventKey];
-  const cost = calculateBookingCost(eventKey, tier, qty, appliedPromoCode);
-
-  summaryEvent.textContent = event ? event.name : "Not selected";
-  summaryTier.textContent = tier === "vip" ? "VIP" : "Standard";
-  summaryUnitPrice.textContent = formatCurrency(cost.unitPrice);
-  summaryQty.textContent = String(qty);
-  summarySubtotal.textContent = formatCurrency(cost.subtotal);
-  summaryFee.textContent = formatCurrency(cost.fee);
-
-  if (cost.discount > 0) {
-    summaryDiscountRow.classList.remove("hidden");
-    summaryDiscount.textContent = `-${formatCurrency(cost.discount)}`;
-  } else {
-    summaryDiscountRow.classList.add("hidden");
-    summaryDiscount.textContent = "-₹0";
+  if (isNaN(qty) || qty < 0) {
+    qty = 0;
   }
 
-  summaryTotal.textContent = formatCurrency(cost.total);
-  highlightSelectedCard(eventKey);
+  var event = events[eventKey];
+  var unitPrice = 0;
+  var subtotal = 0;
+  var fee = 0;
+  var discount = 0;
+  var total = 0;
+
+  if (event && qty >= 1) {
+    unitPrice = event.price;
+    if (tier === "vip") {
+      unitPrice = unitPrice + 300;
+    }
+
+    subtotal = unitPrice * qty;
+    fee = Math.round(subtotal * 0.05);
+
+    if (appliedPromo === "SHADOW10") {
+      discount = Math.round(subtotal * 0.1);
+    } else if (appliedPromo === "FIRST20") {
+      discount = Math.round(subtotal * 0.2);
+    }
+
+    total = subtotal + fee - discount;
+  }
+
+  if (event) {
+    document.getElementById("summaryEvent").textContent = event.name;
+  } else {
+    document.getElementById("summaryEvent").textContent = "Not selected";
+  }
+
+  if (tier === "vip") {
+    document.getElementById("summaryTier").textContent = "VIP";
+  } else {
+    document.getElementById("summaryTier").textContent = "Standard";
+  }
+
+  document.getElementById("summaryPrice").textContent = "₹" + unitPrice;
+  document.getElementById("summaryQty").textContent = qty;
+  document.getElementById("summarySubtotal").textContent = "₹" + subtotal;
+  document.getElementById("summaryFee").textContent = "₹" + fee;
+
+  var discountRow = document.getElementById("summaryDiscountRow");
+  if (discount > 0) {
+    discountRow.classList.remove("hidden");
+    document.getElementById("summaryDiscount").textContent = "-₹" + discount;
+  } else {
+    discountRow.classList.add("hidden");
+  }
+
+  document.getElementById("summaryTotal").textContent = "₹" + total;
+
+  // Highlight the selected card.
+  var keys = ["concert", "comedy", "tech", "theater"];
+  for (var i = 0; i < keys.length; i++) {
+    var card = document.getElementById("card-" + keys[i]);
+    if (keys[i] === eventKey) {
+      card.classList.add("selected");
+    } else {
+      card.classList.remove("selected");
+    }
+  }
 }
 
 /**
- * Highlight the active event card in the grid.
- * @param {string} eventKey - The selected event key.
+ * Show saved bookings in the history section.
  */
-function highlightSelectedCard(eventKey) {
-  document.querySelectorAll(".event-card").forEach((card) => {
-    card.classList.toggle("selected", card.dataset.event === eventKey);
-  });
-}
+function showHistory() {
+  var list = document.getElementById("historyList");
+  var clearBtn = document.getElementById("clearHistoryBtn");
+  var saved = localStorage.getItem("bmsHistory");
+  var history = [];
 
-/**
- * Apply the entered promo code and update pricing.
- */
-function applyPromoCode() {
-  const code = promoCodeInput.value.trim().toUpperCase();
-  if (!code) {
-    appliedPromoCode = "";
-    promoMsg.textContent = "";
-    promoMsg.className = "promo-msg";
-    updateSummary();
+  if (saved) {
+    history = JSON.parse(saved);
+  }
+
+  if (history.length === 0) {
+    list.innerHTML = '<div class="history-empty">No bookings yet. Reserve a ticket above to see it here.</div>';
+    clearBtn.classList.add("hidden");
     return;
   }
 
-  if (PROMO_CODES[code]) {
-    appliedPromoCode = code;
-    const percent = Math.round(PROMO_CODES[code] * 100);
-    promoMsg.textContent = `Applied ${code}: ${percent}% off ticket subtotal.`;
-    promoMsg.className = "promo-msg success";
-  } else {
-    appliedPromoCode = "";
-    promoMsg.textContent = "Invalid promo code. Try SHADOW10 or FIRST20.";
-    promoMsg.className = "promo-msg error";
+  clearBtn.classList.remove("hidden");
+  var html = "";
+  for (var i = 0; i < history.length; i++) {
+    var item = history[i];
+    html +=
+      '<div class="history-item">' +
+      '<div>' +
+      '<h4>' + item.eventName + ' (' + item.tickets + ' x ' + item.tier + ')</h4>' +
+      '<p class="history-meta">ID: ' + item.bookingId + ' | ' + item.name + ' | ' + item.schedule + '</p>' +
+      '</div>' +
+      '<div class="history-right">' +
+      '<span class="history-price">₹' + item.total + '</span>' +
+      '<button type="button" class="btn btn-dark" onclick="openPass(' + i + ')">View Pass</button>' +
+      '</div>' +
+      '</div>';
   }
-
-  updateSummary();
+  list.innerHTML = html;
 }
 
 /**
- * Set a field error state and message.
- * @param {HTMLElement} inputEl - The input or select element.
- * @param {HTMLElement} errorEl - The error message element.
- * @param {string} message - The error text to display.
+ * Open a saved booking on the confirmation page.
  */
-function setFieldError(inputEl, errorEl, message) {
-  errorEl.textContent = message;
-  inputEl.classList.toggle("invalid", Boolean(message));
+function openPass(index) {
+  var history = JSON.parse(localStorage.getItem("bmsHistory") || "[]");
+  if (history[index]) {
+    localStorage.setItem("bmsCurrentBooking", JSON.stringify(history[index]));
+    window.location.href = "confirmation.html";
+  }
 }
 
 /**
- * Validate all booking form inputs.
- * @returns {boolean} True when all fields are valid.
+ * Clear all saved booking history.
  */
-function validateForm() {
-  let isValid = true;
+function clearHistory() {
+  localStorage.removeItem("bmsHistory");
+  showHistory();
+}
 
-  const name = customerNameInput.value.trim();
+// Handle form submission.
+document.getElementById("bookingForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  var name = document.getElementById("customerName").value.trim();
+  var email = document.getElementById("customerEmail").value.trim();
+  var eventKey = document.getElementById("eventType").value;
+  var tier = document.getElementById("seatTier").value;
+  var qty = parseInt(document.getElementById("ticketCount").value, 10);
+
+  var valid = true;
+
   if (name.length < 2) {
-    setFieldError(customerNameInput, nameError, "Enter a name with at least 2 characters.");
-    isValid = false;
+    document.getElementById("nameError").textContent = "Please enter your full name.";
+    valid = false;
   } else {
-    setFieldError(customerNameInput, nameError, "");
+    document.getElementById("nameError").textContent = "";
   }
 
-  const email = customerEmailInput.value.trim();
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (email && !emailPattern.test(email)) {
-    setFieldError(customerEmailInput, emailError, "Enter a valid email address.");
-    isValid = false;
+  if (email !== "" && email.indexOf("@") === -1) {
+    document.getElementById("emailError").textContent = "Please enter a valid email.";
+    valid = false;
   } else {
-    setFieldError(customerEmailInput, emailError, "");
+    document.getElementById("emailError").textContent = "";
   }
 
-  const eventKey = eventTypeSelect.value;
-  if (!EVENTS[eventKey]) {
-    setFieldError(eventTypeSelect, eventError, "Select an event type.");
-    isValid = false;
+  if (!events[eventKey]) {
+    document.getElementById("eventError").textContent = "Please select an event.";
+    valid = false;
   } else {
-    setFieldError(eventTypeSelect, eventError, "");
+    document.getElementById("eventError").textContent = "";
   }
 
-  const qty = parseInt(ticketCountInput.value, 10);
-  const seats = getSeatCounts();
-  const available = EVENTS[eventKey] ? seats[eventKey] : MAX_TICKETS;
-
-  if (Number.isNaN(qty) || qty < MIN_TICKETS || qty > MAX_TICKETS) {
-    setFieldError(
-      ticketCountInput,
-      ticketError,
-      `Enter a ticket count between ${MIN_TICKETS} and ${MAX_TICKETS}.`
-    );
-    isValid = false;
-  } else if (EVENTS[eventKey] && qty > available) {
-    setFieldError(ticketCountInput, ticketError, `Only ${available} seats remain for this event.`);
-    isValid = false;
+  var seats = getSeats();
+  if (isNaN(qty) || qty < 1 || qty > 10) {
+    document.getElementById("ticketError").textContent = "Enter between 1 and 10 tickets.";
+    valid = false;
+  } else if (events[eventKey] && qty > seats[eventKey]) {
+    document.getElementById("ticketError").textContent = "Only " + seats[eventKey] + " seats left.";
+    valid = false;
   } else {
-    setFieldError(ticketCountInput, ticketError, "");
+    document.getElementById("ticketError").textContent = "";
   }
 
-  return isValid;
-}
-
-/**
- * Create a unique booking identifier.
- * @returns {string} The generated booking ID.
- */
-function generateBookingId() {
-  const randomCode = Math.floor(1000 + Math.random() * 9000);
-  return `BMS-2026-${randomCode}`;
-}
-
-/**
- * Build a confirmation URL query string for a booking record.
- * @param {object} bookingData - The booking details object.
- * @returns {string} The confirmation page relative URL.
- */
-function buildConfirmationUrl(bookingData) {
-  const params = new URLSearchParams({
-    id: bookingData.bookingId,
-    name: bookingData.name,
-    email: bookingData.email,
-    event: bookingData.eventName,
-    schedule: bookingData.schedule,
-    tier: bookingData.tier,
-    tickets: String(bookingData.tickets),
-    subtotal: String(bookingData.subtotal),
-    fee: String(bookingData.fee),
-    discount: String(bookingData.discount || 0),
-    total: String(bookingData.total),
-  });
-  return `confirmation.html?${params.toString()}`;
-}
-
-/**
- * Save a booking to localStorage history and update remaining seats.
- * @param {string} eventKey - The booked event key.
- * @param {object} bookingData - The booking details object.
- */
-function persistBooking(eventKey, bookingData) {
-  const seats = getSeatCounts();
-  seats[eventKey] = Math.max(0, (seats[eventKey] ?? 0) - bookingData.tickets);
-  localStorage.setItem(SEATS_STORAGE_KEY, JSON.stringify(seats));
-
-  try {
-    const history = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
-    history.unshift(bookingData);
-    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(0, 5)));
-  } catch {
-    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([bookingData]));
-  }
-}
-
-/**
- * Render recent bookings from localStorage.
- */
-function renderHistory() {
-  let history = [];
-  try {
-    history = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
-  } catch {
-    history = [];
-  }
-
-  if (!history.length) {
-    historyList.innerHTML = `<div class="history-empty">No bookings yet. Reserve a ticket above to see your passes here.</div>`;
-    clearHistoryBtn.classList.add("hidden");
+  if (!valid) {
     return;
   }
 
-  clearHistoryBtn.classList.remove("hidden");
-  historyList.innerHTML = history
-    .map(
-      (item) => `
-      <article class="history-item">
-        <div class="history-info">
-          <h4>${item.eventName} (${item.tickets} &times; ${item.tier})</h4>
-          <p class="history-meta">ID: ${item.bookingId} &bull; ${item.name} &bull; ${item.schedule}</p>
-        </div>
-        <div class="history-actions">
-          <span class="history-total">${formatCurrency(item.total)}</span>
-          <a href="${buildConfirmationUrl(item)}" class="btn btn-outline">View Pass</a>
-        </div>
-      </article>
-    `
-    )
-    .join("");
-}
-
-/**
- * Adjust the ticket count by a given delta.
- * @param {number} delta - The step change (+1 or -1).
- */
-function stepTickets(delta) {
-  const current = parseInt(ticketCountInput.value, 10) || MIN_TICKETS;
-  const next = Math.min(MAX_TICKETS, Math.max(MIN_TICKETS, current + delta));
-  ticketCountInput.value = String(next);
-  setFieldError(ticketCountInput, ticketError, "");
-  updateSummary();
-}
-
-// Bind category filter pills and search input.
-categoryFilters.addEventListener("click", (event) => {
-  const button = event.target.closest(".filter-pill");
-  if (!button) {
-    return;
+  // Calculate final cost.
+  var event = events[eventKey];
+  var unitPrice = event.price;
+  if (tier === "vip") {
+    unitPrice = unitPrice + 300;
   }
-  activeCategory = button.dataset.category;
-  categoryFilters.querySelectorAll(".filter-pill").forEach((pill) => {
-    pill.classList.toggle("active", pill === button);
-  });
-  filterEvents();
-});
-
-eventSearchInput.addEventListener("input", filterEvents);
-
-// Bind event card selection buttons.
-document.querySelectorAll(".select-event-btn").forEach((button) => {
-  button.addEventListener("click", () => {
-    eventTypeSelect.value = button.dataset.event;
-    setFieldError(eventTypeSelect, eventError, "");
-    updateSummary();
-    document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
-    customerNameInput.focus();
-  });
-});
-
-// Bind live cost calculation listeners.
-eventTypeSelect.addEventListener("change", () => {
-  setFieldError(eventTypeSelect, eventError, "");
-  updateSummary();
-});
-seatTierSelect.addEventListener("change", updateSummary);
-ticketCountInput.addEventListener("input", () => {
-  setFieldError(ticketCountInput, ticketError, "");
-  updateSummary();
-});
-decreaseBtn.addEventListener("click", () => stepTickets(-1));
-increaseBtn.addEventListener("click", () => stepTickets(1));
-applyPromoBtn.addEventListener("click", applyPromoCode);
-
-customerNameInput.addEventListener("input", () => {
-  if (customerNameInput.value.trim().length >= 2) {
-    setFieldError(customerNameInput, nameError, "");
+  var subtotal = unitPrice * qty;
+  var fee = Math.round(subtotal * 0.05);
+  var discount = 0;
+  if (appliedPromo === "SHADOW10") {
+    discount = Math.round(subtotal * 0.1);
+  } else if (appliedPromo === "FIRST20") {
+    discount = Math.round(subtotal * 0.2);
   }
-});
+  var total = subtotal + fee - discount;
 
-clearHistoryBtn.addEventListener("click", () => {
-  localStorage.removeItem(HISTORY_STORAGE_KEY);
-  renderHistory();
-});
-
-// Handle booking submission and redirect to confirmation page.
-bookingForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!validateForm()) {
-    return;
-  }
-
-  const eventKey = eventTypeSelect.value;
-  const tier = seatTierSelect.value;
-  const qty = parseInt(ticketCountInput.value, 10);
-  const selectedEvent = EVENTS[eventKey];
-  const cost = calculateBookingCost(eventKey, tier, qty, appliedPromoCode);
-
-  const bookingData = {
-    bookingId: generateBookingId(),
-    name: customerNameInput.value.trim(),
-    email: customerEmailInput.value.trim() || "Not provided",
-    eventName: selectedEvent.name,
-    schedule: selectedEvent.schedule,
+  var randomNum = Math.floor(1000 + Math.random() * 9000);
+  var booking = {
+    bookingId: "BMS-2026-" + randomNum,
+    name: name,
+    email: email || "Not provided",
+    eventName: event.name,
+    schedule: event.schedule,
     tier: tier === "vip" ? "VIP" : "Standard",
     tickets: qty,
-    subtotal: cost.subtotal,
-    fee: cost.fee,
-    discount: cost.discount,
-    total: cost.total,
+    subtotal: subtotal,
+    fee: fee,
+    discount: discount,
+    total: total,
   };
 
-  sessionStorage.setItem("bookMyShowcaseBooking", JSON.stringify(bookingData));
-  persistBooking(eventKey, bookingData);
-  window.location.href = buildConfirmationUrl(bookingData);
+  // Update remaining seats.
+  seats[eventKey] = seats[eventKey] - qty;
+  localStorage.setItem("bmsSeats", JSON.stringify(seats));
+
+  // Save to history list.
+  var history = JSON.parse(localStorage.getItem("bmsHistory") || "[]");
+  history.unshift(booking);
+  if (history.length > 5) {
+    history.pop();
+  }
+  localStorage.setItem("bmsHistory", JSON.stringify(history));
+
+  // Save current booking and go to confirmation page.
+  localStorage.setItem("bmsCurrentBooking", JSON.stringify(booking));
+  window.location.href = "confirmation.html";
 });
 
-// Initialize UI state on page load.
-renderSeatBadges();
-renderHistory();
+// Run on page load.
+showSeats();
+showHistory();
 updateSummary();

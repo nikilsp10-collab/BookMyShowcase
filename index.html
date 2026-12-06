@@ -3,22 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BookMyShowcase — Online Event Ticket Booking</title>
+  <title>BookMyShowcase - Online Event Ticket Booking</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="brand">
-        <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
-          <path d="M13 5v2"/>
-          <path d="M13 17v2"/>
-          <path d="M13 11v2"/>
-        </svg>
-        <span class="brand-name">BookMyShowcase</span>
-      </a>
-      <nav class="nav-links" aria-label="Main navigation">
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">BookMyShowcase</a>
+      <nav class="nav-links">
         <a href="#events">Events</a>
         <a href="#booking">Book Tickets</a>
         <a href="#history">My Bookings</a>
@@ -28,257 +20,220 @@
 
   <main>
     <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-copy">
+      <div class="container hero-box">
+        <div>
           <h1>Event tickets, booked in seconds.</h1>
-          <p class="hero-subtitle">
-            Pick a show below, choose your seat tier, and confirm your pass with instant pricing.
-          </p>
+          <p class="subtitle">Pick an event below, choose your tickets, and get instant confirmation.</p>
         </div>
-        <a href="#booking" class="btn btn-primary">Go to Booking Form</a>
+        <a href="#booking" class="btn btn-lavender">Go to Booking Form</a>
       </div>
     </section>
 
-    <section id="events" class="events-section">
+    <section id="events" class="section">
       <div class="container">
-        <div class="section-header">
-          <h2>Featured Events</h2>
-          <p>Filter by category or select any event card to load it into the booking form.</p>
-        </div>
+        <h2>Featured Events</h2>
+        <p class="section-desc">Filter by category or click Select to book an event.</p>
 
-        <div class="events-toolbar">
-          <div class="filter-pills" id="categoryFilters" role="group" aria-label="Filter events by category">
-            <button type="button" class="filter-pill active" data-category="all">All</button>
-            <button type="button" class="filter-pill" data-category="Music">Music</button>
-            <button type="button" class="filter-pill" data-category="Comedy">Comedy</button>
-            <button type="button" class="filter-pill" data-category="Conference">Conference</button>
-            <button type="button" class="filter-pill" data-category="Theater">Theater</button>
+        <div class="toolbar">
+          <div class="filter-buttons" id="filterButtons">
+            <button type="button" class="filter-btn active" onclick="setCategory('all', this)">All</button>
+            <button type="button" class="filter-btn" onclick="setCategory('Music', this)">Music</button>
+            <button type="button" class="filter-btn" onclick="setCategory('Comedy', this)">Comedy</button>
+            <button type="button" class="filter-btn" onclick="setCategory('Conference', this)">Conference</button>
+            <button type="button" class="filter-btn" onclick="setCategory('Theater', this)">Theater</button>
           </div>
           <input
-            type="search"
-            id="eventSearch"
-            class="search-input"
+            type="text"
+            id="searchBox"
+            class="search-box"
             placeholder="Search events or venues..."
-            aria-label="Search events or venues"
+            oninput="filterEvents()"
           />
         </div>
 
         <div class="events-grid" id="eventsGrid">
-          <article class="event-card" data-event="concert" data-category="Music">
-            <div class="card-top-row">
-              <div class="event-tag">Music</div>
-              <span class="seats-badge" data-seats-for="concert">45 seats left</span>
+          <div class="event-card" id="card-concert" data-category="Music">
+            <div class="card-top">
+              <span class="tag">Music</span>
+              <span class="seats" id="seats-concert">45 seats left</span>
             </div>
             <h3>Midnight Symphony Concert</h3>
-            <p class="event-meta">Dec 18, 2026 &bull; 7:30 PM &bull; Grand Arena</p>
-            <p class="event-desc">Live orchestral and electronic music performance under the stars.</p>
-            <div class="event-footer">
-              <span class="event-price">&#8377;799 <small>/ ticket</small></span>
-              <button type="button" class="btn btn-outline select-event-btn" data-event="concert">Select</button>
+            <p class="meta">Dec 18, 2026 | 7:30 PM | Grand Arena</p>
+            <p class="desc">Live orchestral and electronic music performance under the stars.</p>
+            <div class="card-footer">
+              <span class="price">₹799 / ticket</span>
+              <button type="button" class="btn btn-dark" onclick="selectEvent('concert')">Select</button>
             </div>
-          </article>
+          </div>
 
-          <article class="event-card" data-event="comedy" data-category="Comedy">
-            <div class="card-top-row">
-              <div class="event-tag">Comedy</div>
-              <span class="seats-badge" data-seats-for="comedy">30 seats left</span>
+          <div class="event-card" id="card-comedy" data-category="Comedy">
+            <div class="card-top">
+              <span class="tag">Comedy</span>
+              <span class="seats" id="seats-comedy">30 seats left</span>
             </div>
             <h3>Stand-Up Comedy Night</h3>
-            <p class="event-meta">Dec 20, 2026 &bull; 8:00 PM &bull; Laugh Club</p>
-            <p class="event-desc">An evening of live stand-up comedy featuring top touring artists.</p>
-            <div class="event-footer">
-              <span class="event-price">&#8377;499 <small>/ ticket</small></span>
-              <button type="button" class="btn btn-outline select-event-btn" data-event="comedy">Select</button>
+            <p class="meta">Dec 20, 2026 | 8:00 PM | Laugh Club</p>
+            <p class="desc">An evening of live stand-up comedy featuring top touring artists.</p>
+            <div class="card-footer">
+              <span class="price">₹499 / ticket</span>
+              <button type="button" class="btn btn-dark" onclick="selectEvent('comedy')">Select</button>
             </div>
-          </article>
+          </div>
 
-          <article class="event-card" data-event="tech" data-category="Conference">
-            <div class="card-top-row">
-              <div class="event-tag">Conference</div>
-              <span class="seats-badge" data-seats-for="tech">60 seats left</span>
+          <div class="event-card" id="card-tech" data-category="Conference">
+            <div class="card-top">
+              <span class="tag">Conference</span>
+              <span class="seats" id="seats-tech">60 seats left</span>
             </div>
             <h3>Future Tech &amp; AI Summit</h3>
-            <p class="event-meta">Dec 22, 2026 &bull; 10:00 AM &bull; Innovation Hall</p>
-            <p class="event-desc">Keynotes, live demos, and workshops on modern software and AI.</p>
-            <div class="event-footer">
-              <span class="event-price">&#8377;999 <small>/ ticket</small></span>
-              <button type="button" class="btn btn-outline select-event-btn" data-event="tech">Select</button>
+            <p class="meta">Dec 22, 2026 | 10:00 AM | Innovation Hall</p>
+            <p class="desc">Keynotes, live demos, and workshops on modern software and AI.</p>
+            <div class="card-footer">
+              <span class="price">₹999 / ticket</span>
+              <button type="button" class="btn btn-dark" onclick="selectEvent('tech')">Select</button>
             </div>
-          </article>
+          </div>
 
-          <article class="event-card" data-event="theater" data-category="Theater">
-            <div class="card-top-row">
-              <div class="event-tag">Theater</div>
-              <span class="seats-badge" data-seats-for="theater">25 seats left</span>
+          <div class="event-card" id="card-theater" data-category="Theater">
+            <div class="card-top">
+              <span class="tag">Theater</span>
+              <span class="seats" id="seats-theater">25 seats left</span>
             </div>
             <h3>Classic Stage Drama Gala</h3>
-            <p class="event-meta">Dec 26, 2026 &bull; 6:30 PM &bull; Royal Playhouse</p>
-            <p class="event-desc">A theatrical production with live music and stage design.</p>
-            <div class="event-footer">
-              <span class="event-price">&#8377;649 <small>/ ticket</small></span>
-              <button type="button" class="btn btn-outline select-event-btn" data-event="theater">Select</button>
+            <p class="meta">Dec 26, 2026 | 6:30 PM | Royal Playhouse</p>
+            <p class="desc">A theatrical production with live music and stage design.</p>
+            <div class="card-footer">
+              <span class="price">₹649 / ticket</span>
+              <button type="button" class="btn btn-dark" onclick="selectEvent('theater')">Select</button>
             </div>
-          </article>
+          </div>
         </div>
 
-        <p class="no-results hidden" id="noEventsMsg">No events match your filter.</p>
+        <p class="no-results hidden" id="noResults">No events match your search.</p>
       </div>
     </section>
 
-    <section id="booking" class="booking-section">
+    <section id="booking" class="section">
       <div class="container">
-        <div class="section-header">
-          <h2>Reserve Your Tickets</h2>
-          <p>Complete the form below to calculate your total cost and confirm.</p>
-        </div>
+        <h2>Reserve Your Tickets</h2>
+        <p class="section-desc">Fill in the form below to see the total cost and book.</p>
 
-        <div class="booking-layout">
-          <form id="bookingForm" class="booking-form" novalidate>
-            <div class="form-group">
-              <label for="customerName">Full Name <span class="required">*</span></label>
-              <input
-                type="text"
-                id="customerName"
-                name="customerName"
-                placeholder="Enter your full name"
-                required
-                autocomplete="name"
-              />
-              <span class="error-msg" id="nameError" role="alert"></span>
+        <div class="booking-grid">
+          <form id="bookingForm" class="card">
+            <div class="field">
+              <label for="customerName">Full Name *</label>
+              <input type="text" id="customerName" placeholder="Enter your full name" />
+              <p class="error-text" id="nameError"></p>
             </div>
 
-            <div class="form-group">
+            <div class="field">
               <label for="customerEmail">Email Address</label>
-              <input
-                type="email"
-                id="customerEmail"
-                name="customerEmail"
-                placeholder="you@example.com (optional)"
-                autocomplete="email"
-              />
-              <span class="error-msg" id="emailError" role="alert"></span>
+              <input type="email" id="customerEmail" placeholder="you@example.com (optional)" />
+              <p class="error-text" id="emailError"></p>
             </div>
 
-            <div class="form-group">
-              <label for="eventType">Event Type <span class="required">*</span></label>
-              <select id="eventType" name="eventType" required>
-                <option value="" disabled selected>Choose an event...</option>
-                <option value="concert">Midnight Symphony Concert — &#8377;799</option>
-                <option value="comedy">Stand-Up Comedy Night — &#8377;499</option>
-                <option value="tech">Future Tech &amp; AI Summit — &#8377;999</option>
-                <option value="theater">Classic Stage Drama Gala — &#8377;649</option>
+            <div class="field">
+              <label for="eventType">Event Type *</label>
+              <select id="eventType" onchange="updateSummary()">
+                <option value="">Choose an event...</option>
+                <option value="concert">Midnight Symphony Concert - ₹799</option>
+                <option value="comedy">Stand-Up Comedy Night - ₹499</option>
+                <option value="tech">Future Tech &amp; AI Summit - ₹999</option>
+                <option value="theater">Classic Stage Drama Gala - ₹649</option>
               </select>
-              <span class="error-msg" id="eventError" role="alert"></span>
+              <p class="error-text" id="eventError"></p>
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
+            <div class="two-cols">
+              <div class="field">
                 <label for="seatTier">Seat Tier</label>
-                <select id="seatTier" name="seatTier">
-                  <option value="standard" selected>Standard (1x)</option>
-                  <option value="vip">VIP (+&#8377;300 / ticket)</option>
+                <select id="seatTier" onchange="updateSummary()">
+                  <option value="standard">Standard</option>
+                  <option value="vip">VIP (+₹300 / ticket)</option>
                 </select>
               </div>
 
-              <div class="form-group">
-                <label for="ticketCount">Number of Tickets <span class="required">*</span></label>
-                <div class="stepper">
-                  <button type="button" class="stepper-btn" id="decreaseBtn" aria-label="Decrease tickets">&minus;</button>
-                  <input
-                    type="number"
-                    id="ticketCount"
-                    name="ticketCount"
-                    value="1"
-                    min="1"
-                    max="10"
-                    required
-                  />
-                  <button type="button" class="stepper-btn" id="increaseBtn" aria-label="Increase tickets">+</button>
+              <div class="field">
+                <label for="ticketCount">Number of Tickets *</label>
+                <div class="ticket-stepper">
+                  <button type="button" class="step-btn" onclick="changeTickets(-1)">-</button>
+                  <input type="number" id="ticketCount" value="1" min="1" max="10" oninput="updateSummary()" />
+                  <button type="button" class="step-btn" onclick="changeTickets(1)">+</button>
                 </div>
-                <span class="error-msg" id="ticketError" role="alert"></span>
+                <p class="error-text" id="ticketError"></p>
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="field">
               <label for="promoCode">Promo Code</label>
-              <div class="promo-row">
-                <input
-                  type="text"
-                  id="promoCode"
-                  name="promoCode"
-                  placeholder="Try SHADOW10 or FIRST20"
-                  autocomplete="off"
-                />
-                <button type="button" class="btn btn-outline" id="applyPromoBtn">Apply</button>
+              <div class="promo-box">
+                <input type="text" id="promoCode" placeholder="Try SHADOW10 or FIRST20" />
+                <button type="button" class="btn btn-dark" onclick="applyPromo()">Apply</button>
               </div>
-              <span class="promo-msg" id="promoMsg" role="status"></span>
+              <p class="promo-text" id="promoMsg"></p>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-full">
-              Confirm &amp; Book Tickets
-            </button>
+            <button type="submit" class="btn btn-lavender btn-block">Confirm &amp; Book Tickets</button>
           </form>
 
-          <aside class="summary-card" aria-label="Booking summary">
+          <div class="card summary-box">
             <h3>Booking Summary</h3>
-            <div class="summary-row">
+            <div class="summary-line">
               <span>Event</span>
               <strong id="summaryEvent">Not selected</strong>
             </div>
-            <div class="summary-row">
+            <div class="summary-line">
               <span>Seat Tier</span>
               <strong id="summaryTier">Standard</strong>
             </div>
-            <div class="summary-row">
+            <div class="summary-line">
               <span>Price per Ticket</span>
-              <strong id="summaryUnitPrice">&#8377;0</strong>
+              <strong id="summaryPrice">₹0</strong>
             </div>
-            <div class="summary-row">
+            <div class="summary-line">
               <span>Tickets</span>
               <strong id="summaryQty">1</strong>
             </div>
-            <div class="summary-row">
+            <div class="summary-line">
               <span>Subtotal</span>
-              <strong id="summarySubtotal">&#8377;0</strong>
+              <strong id="summarySubtotal">₹0</strong>
             </div>
-            <div class="summary-row">
+            <div class="summary-line">
               <span>Service Fee (5%)</span>
-              <strong id="summaryFee">&#8377;0</strong>
+              <strong id="summaryFee">₹0</strong>
             </div>
-            <div class="summary-row discount-row hidden" id="summaryDiscountRow">
+            <div class="summary-line discount-line hidden" id="summaryDiscountRow">
               <span>Discount</span>
-              <strong id="summaryDiscount">-&#8377;0</strong>
+              <strong id="summaryDiscount">-₹0</strong>
             </div>
-            <hr class="summary-divider" />
+            <hr class="divider" />
             <div class="summary-total">
               <span>Total Cost</span>
-              <strong id="summaryTotal">&#8377;0</strong>
+              <strong id="summaryTotal">₹0</strong>
             </div>
-            <p class="summary-note">
-              Prices update dynamically as you change your selection.
-            </p>
-          </aside>
+            <p class="note">Total updates automatically when you change options.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="history" class="history-section">
+    <section id="history" class="section">
       <div class="container">
-        <div class="section-header history-header">
+        <div class="history-top">
           <div>
             <h2>My Recent Bookings</h2>
-            <p>Saved locally in your browser for quick access.</p>
+            <p class="section-desc">Saved in your browser for quick access.</p>
           </div>
-          <button type="button" class="btn btn-outline hidden" id="clearHistoryBtn">Clear History</button>
+          <button type="button" class="btn btn-dark hidden" id="clearHistoryBtn" onclick="clearHistory()">Clear History</button>
         </div>
-        <div class="history-list" id="historyList"></div>
+        <div id="historyList" class="history-list"></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="footer">
     <div class="container">
-      <p>&copy; 2026 BookMyShowcase. Built for Shadowcode 2026.</p>
+      <p>2026 BookMyShowcase - Shadowcode 2026</p>
     </div>
   </footer>
 
